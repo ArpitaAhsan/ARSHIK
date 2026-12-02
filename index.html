@@ -8,7 +8,7 @@
   <title>Wedding Invitation of Fairuz and Ashiq</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:wght@400;500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
     :root {
@@ -254,72 +254,140 @@
     }
     .rsvp-buttons {
       display: grid;
+      gap: .7rem;
       justify-items: center;
       position: relative;
-      padding: 6px 0;
+      min-height: 120px;
+      padding: 5px 0;
     }
-    .rsvp-buttons[hidden], .rsvp-success[hidden] { display: none; }
-    .join-btn {
-      position: relative;
-      font-family: "EB Garamond", "Cormorant Garamond", Georgia, serif;
-      font-weight: 700;
-      font-size: clamp(1rem, 4.2vw, 1.25rem);
-      letter-spacing: .04em;
-      color: #fffaf0;
-      background: #5f6740;
-      border: 1px solid rgba(255, 255, 255, .5);
+    .rsvp-buttons button {
       border-radius: 999px;
-      padding: .95rem 1.9rem;
-      width: min(88%, 340px);
-      cursor: pointer;
-      box-shadow: 0 10px 26px rgba(70, 70, 35, .28);
-      transition: transform .25s ease, box-shadow .25s ease, opacity .5s ease;
+      padding: .85rem 1.1rem;
+      width: min(92%, 330px);
+      border: 1px solid rgba(94, 91, 62, .35);
+      box-shadow: 0 8px 22px rgba(80, 65, 40, .1);
+      transition: all 0.3s cubic-bezier(.34, 1.56, .64, 1);
+      position: relative;
+    }
+    .accept {
+      background: #747b52;
+      color: #fffaf0;
+      transform-origin: center;
+    }
+    .accept:hover {
+      transform: scale(1.03);
+      box-shadow: 0 12px 30px rgba(116, 123, 82, 0.3);
+    }
+    .decline {
+      background: rgba(255, 255, 255, 0.75);
+      color: #62594e;
+      backdrop-filter: blur(5px);
+      position: relative;
+      transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1), left 0.8s cubic-bezier(0.23, 1, 0.32, 1), top 0.8s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.4s ease, box-shadow 0.4s ease, background 0.4s ease !important;
+      will-change: transform, left, top;
+      cursor: default;
+      border: 2px solid rgba(180, 160, 140, 0.25) !important;
+      box-shadow: 0 8px 22px rgba(80, 65, 40, 0.08) !important;
+      z-index: 10;
+      touch-action: none;
       -webkit-tap-highlight-color: transparent;
-      animation: joinGlow 3.2s ease-in-out infinite;
     }
-    .join-btn:hover { transform: translateY(-2px) scale(1.02); }
-    .join-btn:active { transform: scale(.97); }
-    .join-btn.pressed {
-      opacity: 0;
-      pointer-events: none;
-      animation: none;
+    .decline::before {
+      content: '';
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      opacity: 0.5;
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
     }
-    @keyframes joinGlow {
-      0%, 100% { box-shadow: 0 10px 26px rgba(70, 70, 35, .28), 0 0 0 0 rgba(201, 169, 97, .0); }
-      50%      { box-shadow: 0 10px 26px rgba(70, 70, 35, .28), 0 0 0 10px rgba(201, 169, 97, .16); }
+    .decline small {
+      display: block;
+      font-size: .6rem;
+      opacity: .6;
+      margin-top: .08rem;
+      font-style: italic;
+      transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .decline.idle {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      25% {
+        transform: translateY(-4px) rotate(0.3deg);
+      }
+      75% {
+        transform: translateY(4px) rotate(-0.3deg);
+      }
+    }
+    .decline.attracted {
+      animation: softSway 3s ease-in-out infinite;
+    }
+    @keyframes softSway {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg) scale(1);
+      }
+      30% {
+        transform: translateY(-3px) rotate(1deg) scale(1.02);
+      }
+      70% {
+        transform: translateY(3px) rotate(-1deg) scale(0.98);
+      }
+    }
+    .decline.dodging {
+      animation: gentleDodge 0.8s cubic-bezier(0.23, 1, 0.32, 1) !important;
+    }
+    @keyframes gentleDodge {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+      30% {
+        transform: translateY(-15px) rotate(-2deg) scale(1.04);
+      }
+      60% {
+        transform: translateY(10px) rotate(2deg) scale(0.96);
+      }
+      100% {
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+    }
+    .decline::after {
+      content: '✨';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      opacity: 0.3;
+      transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .decline:hover::after {
+      opacity: 1;
+      transform: translateY(-50%) scale(1.2) rotate(360deg);
+    }
+    .decline:hover::before {
+      opacity: 1;
+      transform: translateY(-50%) scale(1.2) rotate(-20deg);
     }
     .rsvp-success {
       animation: rise .7s ease both;
     }
     .rsvp-success h3 {
-      font-family: "EB Garamond", "Cormorant Garamond", Georgia, serif;
-      font-weight: 700;
-      color: #49461f;
-      font-size: clamp(1.3rem, 5.2vw, 1.7rem);
-      margin: .2rem 0 .35rem;
-      letter-spacing: .02em;
+      color: #667048;
+      font-size: 1.65rem;
+      margin: .8rem 0 .35rem;
     }
     .rsvp-success p {
-      font-family: "EB Garamond", "Cormorant Garamond", Georgia, serif;
       margin: 0;
-      color: #432c24;
-      font-size: 1.1rem;
+      color: #6b6257;
     }
-    .rsvp-overlay .eyebrow {
-      font-family: "EB Garamond", "Cormorant Garamond", Georgia, serif;
-      font-size: clamp(1.05rem, 4.2vw, 1.3rem);
-      line-height: 1.4;
-      color: #432c24;
-      max-width: 320px;
-      margin: 0 auto 1.1rem;
-    }
-    #starCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 90;
+    .success-mark {
+      color: #9a8656;
+      font-size: 1.6rem;
     }
     @keyframes rise {
       from {
@@ -388,6 +456,17 @@
       transform: scale(.94);
     }
 
+    /* RSVP OVERLAY - CURSIVE TEXT */
+    .rsvp-overlay .eyebrow,
+    .rsvp-overlay h2,
+    .rsvp-overlay .accept,
+    .rsvp-overlay .decline,
+    .rsvp-overlay .decline small,
+    .rsvp-overlay h3,
+    .rsvp-overlay .success-mark {
+      font-family: "Great Vibes", "Brush Script MT", cursive;
+    }
+
     .scroll-down {
       position: absolute;
       bottom: 6%;
@@ -449,13 +528,14 @@
 
       <!-- RSVP OVERLAY ON TOP OF IMAGE -->
       <div class="rsvp-overlay">
-        <p class="eyebrow">We would be truly grateful if you could kindly make it to our wedding</p>
+        <p class="eyebrow">Your presence would make our day even more special</p>
+        <h2>Will you join us?</h2>
         <div class="rsvp-buttons" id="rsvpButtons">
-          <button class="join-btn" id="joinBtn" type="button">Will you be able to join us?</button>
+          <button class="accept" id="acceptBtn">Delighted to Accept <span>🤍</span></button>
+          <button class="decline" id="declineBtn">Regretfully Unable to Attend <small>(Can not press)</small></button>
         </div>
-        <div class="rsvp-success" id="rsvpSuccess" aria-live="polite" hidden>
+        <div class="rsvp-success" id="rsvpSuccess" hidden>
           <h3>We can't wait to celebrate with you</h3>
-          <p>Thank you for being part of our special day 🤍</p>
         </div>
       </div>
     </div>
@@ -480,7 +560,6 @@
 <button class="music-control" id="music" aria-label="Mute music" title="Mute / unmute music">
   <span id="musicIcon">♪</span>
 </button>
-<canvas id="starCanvas" aria-hidden="true"></canvas>
 <audio id="audio" preload="auto" loop src="assets/music.mp3"></audio>
 <script>
 const opening = document.getElementById('opening');
@@ -489,12 +568,15 @@ const seal = document.getElementById('sealButton');
 const hint = document.getElementById('hint');
 const audio = document.getElementById('audio');
 const musicControl = document.getElementById('music');
-const joinBtn = document.getElementById('joinBtn');
+const declineBtn = document.getElementById('declineBtn');
+const acceptBtn = document.getElementById('acceptBtn');
 const rsvpButtons = document.getElementById('rsvpButtons');
 const rsvpSuccess = document.getElementById('rsvpSuccess');
 
 let started = false;
 let musicStarted = false;
+let declineHoverCount = 0;
+let isAnimating = false;
 
 // ===============================
 // iOS VIDEO FIRST-FRAME FIX
@@ -602,131 +684,99 @@ musicControl.addEventListener('click', () => {
 });
 
 // ===============================
-// STAR & SNOWFLAKE SHOWER
+// RSVP BUTTON DODGE
 // ===============================
 
-const starCanvas = document.getElementById('starCanvas');
-const sctx = starCanvas.getContext('2d');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PALETTE = ['#d9b56a', '#e6c98a', '#c9a961', '#f3e2b3', '#b9a46a', '#fffaf0', '#9aa56a'];
-let particles = [];
-let showerRunning = false;
-
-function sizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  starCanvas.width = Math.round(window.innerWidth * dpr);
-  starCanvas.height = Math.round(window.innerHeight * dpr);
-  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener('resize', sizeCanvas);
-sizeCanvas();
-
-const rand = (a, b) => a + Math.random() * (b - a);
-
-function drawSparkle(ctx, r) {            // 4-point star
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const rad = i % 2 === 0 ? r : r * 0.28;
-    const ang = (Math.PI / 4) * i;
-    ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+document.addEventListener('mousemove', (event) => {
+  if (rsvpButtons.hidden) return;
+  const rect = declineBtn.getBoundingClientRect();
+  const buttonCenterX = rect.left + rect.width / 2;
+  const buttonCenterY = rect.top + rect.height / 2;
+  const dx = event.clientX - buttonCenterX;
+  const dy = event.clientY - buttonCenterY;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  if (distance < 200) {
+    const strength = Math.max(0, 1 - (distance / 200));
+    const maxOffset = 15;
+    const angle = Math.atan2(dy, dx);
+    const offsetX = Math.cos(angle) * maxOffset * strength;
+    const offsetY = Math.sin(angle) * maxOffset * strength;
+    declineBtn.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${offsetX * 0.05}deg)`;
+    declineBtn.style.transition = 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1)';
+    declineBtn.classList.add('attracted');
+    declineBtn.classList.remove('idle');
+  } else {
+    declineBtn.style.transform = 'translate(0px, 0px) rotate(0deg)';
+    declineBtn.classList.remove('attracted');
+    declineBtn.classList.add('idle');
   }
-  ctx.closePath();
-  ctx.fill();
-}
-function drawFlake(ctx, r) {              // 6-arm snowflake
-  ctx.lineWidth = Math.max(1, r * 0.14);
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 6; i++) {
-    ctx.save();
-    ctx.rotate((Math.PI / 3) * i);
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(0, -r);
-    ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.24, -r * 0.78);
-    ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.24, -r * 0.78);
-    ctx.stroke();
-    ctx.restore();
+});
+
+function gentleDodge() {
+  if (isAnimating) return;
+  isAnimating = true;
+  declineHoverCount++;
+  const direction = Math.random() > 0.5 ? 1 : -1;
+  const dodgeX = direction * (15 + Math.random() * 15);
+  const dodgeY = (Math.random() - 0.5) * 30;
+  declineBtn.classList.remove('dodging');
+  void declineBtn.offsetWidth;
+  declineBtn.classList.add('dodging');
+  declineBtn.style.transform = `translate(${dodgeX}px, ${dodgeY}px) rotate(${dodgeX * 0.08}deg)`;
+  declineBtn.style.transition = 'transform 0.8s cubic-bezier(0.23, 1, 0.32, 1)';
+  
+  const smallText = declineBtn.querySelector('small');
+  const messages = [
+    '🎯 You can\'t catch me!',
+    '😄 Nope! Not today!',
+    '😂 Keep trying!',
+    '✨ Almost there... not!',
+    '🤭 You\'re so persistent!',
+    '💖 Just say YES already!',
+    '😘 I\'m too fast for you!',
+    '🎊 Give up and click ACCEPT!'
+  ];
+  const msgIndex = Math.min(declineHoverCount - 1, messages.length - 1);
+  const currentMsg = messages[msgIndex] || messages[messages.length - 1];
+  if (smallText) {
+    smallText.textContent = currentMsg;
+    smallText.style.opacity = '1';
+    smallText.style.color = '#a88b58';
+    smallText.style.fontSize = '0.7rem';
+    smallText.style.transition = 'all 0.6s ease';
   }
-}
-function drawDot(ctx, r) {
-  ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2); ctx.fill();
-}
-
-function makeFaller(delay) {
-  const kinds = ['sparkle', 'flake', 'dot', 'sparkle'];
-  return {
-    kind: kinds[Math.floor(Math.random() * kinds.length)],
-    x: rand(0, window.innerWidth), y: rand(-60, -10),
-    vy: rand(80, 150), sway: rand(14, 38), swaySpeed: rand(0.8, 1.8), phase: rand(0, 6.28),
-    r: rand(7, 16), rot: rand(0, 6.28), vr: rand(-0.9, 0.9),
-    color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
-    twinkle: rand(2, 4.5), delay, age: 0, burst: false
-  };
-}
-function makeBurst(cx, cy) {
-  const ang = rand(0, Math.PI * 2), sp = rand(90, 260);
-  return {
-    kind: Math.random() > 0.4 ? 'sparkle' : 'dot', x: cx, y: cy,
-    vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60,
-    r: rand(6, 13), rot: rand(0, 6.28), vr: rand(-3, 3),
-    color: PALETTE[Math.floor(Math.random() * 5)], twinkle: rand(5, 9),
-    delay: 0, age: 0, life: rand(0.9, 1.6), burst: true, phase: 0
-  };
-}
-
-function startShower(originEl) {
-  if (reduceMotion) return;
-  const rect = originEl.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-  const count = window.innerWidth < 500 ? 85 : 130;
-  for (let i = 0; i < 36; i++) particles.push(makeBurst(cx, cy));
-  for (let i = 0; i < count; i++) particles.push(makeFaller(rand(0, 2.6)));
-  if (showerRunning) return;
-  showerRunning = true;
-  let last = performance.now();
-  function frame(now) {
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    particles = particles.filter((p) => {
-      if (p.delay > 0) { p.delay -= dt; return true; }
-      p.age += dt; p.rot += p.vr * dt;
-      let alpha;
-      if (p.burst) {
-        p.vy += 220 * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt;
-        alpha = Math.max(0, 1 - p.age / p.life);
-        if (p.age > p.life) return false;
-      } else {
-        p.y += p.vy * dt;
-        p.x += Math.sin(p.age * p.swaySpeed + p.phase) * p.sway * dt;
-        const h = window.innerHeight;
-        alpha = p.y > h * 0.8 ? Math.max(0, (h - p.y) / (h * 0.2)) : Math.min(1, p.age / 0.5);
-        if (p.y > h + 20) return false;
-      }
-      alpha *= 0.78 + 0.22 * Math.sin(p.age * p.twinkle + p.phase);
-      if (alpha <= 0.02) return true;
-      sctx.save();
-      sctx.translate(p.x, p.y); sctx.rotate(p.rot);
-      sctx.globalAlpha = Math.min(1, alpha);
-      sctx.fillStyle = p.color; sctx.strokeStyle = p.color;
-      sctx.shadowColor = p.color; sctx.shadowBlur = p.r * 1.2;
-      if (p.kind === 'sparkle') drawSparkle(sctx, p.r);
-      else if (p.kind === 'flake') drawFlake(sctx, p.r);
-      else drawDot(sctx, p.r);
-      sctx.restore();
-      return true;
-    });
-    if (particles.length) requestAnimationFrame(frame);
-    else { sctx.clearRect(0, 0, window.innerWidth, window.innerHeight); showerRunning = false; }
-  }
-  requestAnimationFrame(frame);
-}
-
-joinBtn.addEventListener('click', () => {
-  startShower(joinBtn);
-  joinBtn.classList.add('pressed');
+  
   setTimeout(() => {
-    rsvpButtons.hidden = true;
-    rsvpSuccess.hidden = false;
-  }, 450);
+    isAnimating = false;
+    setTimeout(() => {
+      if (!declineBtn.matches(':hover')) {
+        declineBtn.style.transform = 'translate(0px, 0px) rotate(0deg)';
+        declineBtn.classList.remove('dodging');
+        declineBtn.classList.add('idle');
+      }
+    }, 1500);
+  }, 800);
+}
+
+['pointerdown', 'touchstart', 'click'].forEach((eventName) => {
+  declineBtn.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    gentleDodge();
+    declineBtn.blur();
+  }, { passive: false });
+});
+
+let idleInterval = setInterval(() => {
+  if (!declineBtn.classList.contains('attracted') && !declineBtn.classList.contains('dodging') && !isAnimating) {
+    declineBtn.classList.add('idle');
+  }
+}, 3000);
+
+acceptBtn.addEventListener('click', () => {
+  rsvpButtons.hidden = true;
+  rsvpSuccess.hidden = false;
+  clearInterval(idleInterval);
 });
 
 // ===============================
