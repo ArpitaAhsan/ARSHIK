@@ -417,6 +417,15 @@
       transform: scale(0.94);
       background: rgba(255, 250, 244, 0.95);
     }
+
+    /* SEAMLESS PAGES: each page is exactly as tall as its image, so no blank bands between pages */
+    .page.image-page { min-height: 0; }
+    .image-wrap, .save-wrap, .venue-wrap, .final-wrap { height: auto; }
+    .image-page > img,
+    .image-wrap > img,
+    .save-wrap > img,
+    .venue-wrap > img,
+    .final-wrap > img { height: auto; }
   </style>
 </head>
 <body>
