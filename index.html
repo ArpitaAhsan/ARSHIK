@@ -58,7 +58,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover; /* Changed from fill */
+      object-fit: cover;
       display: block;
       background: #f6efe7;
     }
@@ -105,7 +105,7 @@
       opacity: 0;
       pointer-events: none;
     }
-    
+
     .scroll-site {
       max-width: 680px;
       margin: 0 auto;
@@ -125,8 +125,7 @@
       place-items: center;
       background: var(--ivory);
     }
-    
-    /* FIX: Changed all object-fit from cover to contain */
+
     .image-page > img,
     .image-wrap > img,
     .save-wrap > img,
@@ -134,7 +133,7 @@
     .final-wrap > img {
       width: 100%;
       height: 100%;
-      object-fit: cover; /* Was: cover */
+      object-fit: cover;
       display: block;
       background: var(--ivory);
     }
@@ -148,7 +147,7 @@
     .image-wrap > img {
       width: 100%;
       height: 100%;
-      object-fit: cover; /* Was: cover */
+      object-fit: cover;
       object-position: center;
       display: block;
       background: var(--ivory);
@@ -197,7 +196,7 @@
     .venue-wrap > img {
       width: 100%;
       height: 100%;
-      object-fit: cover; /* Was: cover */
+      object-fit: cover;
       display: block;
       background: var(--ivory);
     }
@@ -222,7 +221,7 @@
     .map-button:active {
       transform: translateX(-50%) scale(.97);
     }
- 
+
     .rsvp-content {
       position: relative;
       z-index: 2;
@@ -344,7 +343,7 @@
     .final-wrap > img {
       width: 100%;
       height: 100%;
-      object-fit: cover; /* Was: cover */
+      object-fit: cover;
       display: block;
       background: var(--ivory);
     }
@@ -439,7 +438,7 @@
   </div>
 </div>
 <div class="scroll-site" id="scrollSite">
-  
+
   <!-- NIKKAH PAGE -->
   <section class="page image-page nikah-page" id="nikah">
     <div class="image-wrap">
@@ -449,12 +448,12 @@
       <button onclick="scrollToNextPage(this)">↓ Scroll Down</button>
     </div>
   </section>
-  
+
   <!-- FAMILY PAGE -->
   <section class="page image-page family-page" id="family">
     <img src="assets/family.png" alt="Family invitation with the couple's names and sketch">
   </section>
-  
+
   <!-- SAVE DATE PAGE -->
   <section class="page image-page save-page" id="saveDate">
     <div class="save-wrap">
@@ -464,7 +463,7 @@
       <div class="rsvp-overlay">
         <p class="eyebrow">We would be truly grateful if you could make it to our wedding</p>
         <div class="rsvp-buttons" id="rsvpButtons">
-          <button class="join-btn" id="joinBtn" type="button">Will you be able to join us?1</button>
+          <button class="join-btn" id="joinBtn" type="button">Will you be able to join us?2</button>
         </div>
         <div class="rsvp-success" id="rsvpSuccess" aria-live="polite" hidden>
           <h3>We can't wait to celebrate with you</h3>
@@ -481,14 +480,14 @@
       <a class="map-button" href="https://www.google.com/maps/place/Phoenix+Convention+Center/@23.760179,90.3960258,17z/data=!3m1!4b1!4m6!3m5!1s0x3755b9000b385a13:0xca58c9d133771ed6!8m2!3d23.760179!4d90.3960258!16s%2Fg%2F11mdwfjcnn?entry=ttu&g_ep=EgoyMDI2MDgxMS4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">⌖&nbsp; Get Directions</a>
     </div>
   </section>
-  
+
   <!-- FINAL PAGE -->
   <section class="page image-page final-page" id="final">
     <div class="final-wrap">
       <img src="assets/final.png" alt="Final wedding dua and blessing">
     </div>
   </section>
-  
+
 </div>
 <button class="music-control" id="music" aria-label="Mute music" title="Mute / unmute music">
   <span id="musicIcon">♪</span>
@@ -506,7 +505,6 @@ const joinBtn = document.getElementById('joinBtn');
 const rsvpButtons = document.getElementById('rsvpButtons');
 const rsvpSuccess = document.getElementById('rsvpSuccess');
 
-let started = false;
 let musicStarted = false;
 let musicAttemptInProgress = false;
 
@@ -555,94 +553,97 @@ if (video.readyState >= 2) {
 })();
 
 // ===============================
-// SMOOTHER VIDEO OPENING
+// OPENING + MUSIC (single-tap)
 // ===============================
 
-let isOpening = false;
+let started = false;
+let userMuted = false;   // true only if the guest pressed the music button to mute
 
-function openInvitation() {
-  if (isOpening || started) return;
-  isOpening = true;
-  started = true;
-  
-  hint.classList.add('hidden');
-  seal.style.pointerEvents = 'none';
-  
-  video.play().catch(() => {});
-  
-  // Start music directly inside the user's tap/click gesture.
-  // Do not mark it as started until the browser confirms playback.
-  startMusic();
+function onMusicOk() {
+  musicStarted = true;
+  musicAttemptInProgress = false;
+  musicControl.classList.add('visible');
+  document.getElementById('musicIcon').textContent = '♪';
+  musicControl.setAttribute('aria-label', 'Mute music');
 }
 
-// Browsers (especially iPhone/Safari and in-app browsers) can reject
-// the first play() request. Keep a retry path for the next user gesture.
-function startMusic() {
-  if (musicAttemptInProgress || (!audio.paused && !audio.ended)) return;
+function onMusicFail(err) {
+  musicStarted = false;
+  musicAttemptInProgress = false;
+  musicControl.classList.add('visible');
+  console.warn('Music blocked; will retry on next tap.', err);
+}
 
+function startMusic() {
+  if (userMuted || musicAttemptInProgress || (!audio.paused && !audio.ended)) return;
   musicAttemptInProgress = true;
   audio.loop = true;
   audio.muted = false;
   audio.volume = 0.48;
+  const p = audio.play();
+  if (p && typeof p.then === 'function') p.then(onMusicOk).catch(onMusicFail);
+  else onMusicOk();
+}
 
-  const playRequest = audio.play();
+// One tap = open the card + start the music.
+// Both play() calls happen synchronously inside the click gesture.
+function openInvitation() {
+  if (started) return;
+  started = true;
 
-  if (playRequest && typeof playRequest.then === 'function') {
-    playRequest.then(() => {
-      musicStarted = true;
-      musicAttemptInProgress = false;
-      musicControl.classList.add('visible');
-      document.getElementById('musicIcon').textContent = '♪';
-      musicControl.setAttribute('aria-label', 'Mute music');
-    }).catch((error) => {
-      musicStarted = false;
-      musicAttemptInProgress = false;
-      musicControl.classList.add('visible');
-      console.warn('Music playback was blocked; tap the music button to retry.', error);
+  hint.classList.add('hidden');
+  seal.style.pointerEvents = 'none';
+
+  startMusic();
+
+  const vp = video.play();
+  if (vp && typeof vp.catch === 'function') {
+    vp.catch(() => {
+      // Video was blocked: allow the guest to tap again
+      started = false;
+      seal.style.pointerEvents = 'auto';
+      hint.classList.remove('hidden');
     });
-  } else {
-    // Older browsers may not return a Promise from play().
-    musicStarted = true;
-    musicAttemptInProgress = false;
-    musicControl.classList.add('visible');
   }
 }
 
-seal.addEventListener('click', openInvitation);
-seal.addEventListener('touchstart', (e) => {
-  e.preventDefault();
-  openInvitation();
-}, { passive: false });
-
-document.querySelector('.stage').addEventListener('click', (e) => {
-  if (e.target === document.querySelector('.stage') || e.target === video) {
-    openInvitation();
-  }
-});
+// Use ONLY click (a valid user gesture on every browser). No touchstart/preventDefault.
+document.querySelector('.stage').addEventListener('click', openInvitation);
+seal.style.touchAction = 'manipulation';
 
 video.addEventListener('ended', () => {
   opening.classList.add('done');
   setTimeout(() => window.scrollTo({ top: 0, behavior: 'instant' }), 0);
 });
+// Safety: if the video file fails, don't leave guests stuck on the opening screen
+video.addEventListener('error', () => opening.classList.add('done'));
 
 musicControl.addEventListener('click', () => {
   if (audio.paused) {
+    userMuted = false;
     startMusic();
   } else {
+    userMuted = true;
     audio.pause();
     document.getElementById('musicIcon').textContent = '×';
     musicControl.setAttribute('aria-label', 'Play music');
   }
 });
 
-// If the browser blocks the first attempt, retry on the next real user
-// interaction. This is needed because browsers do not allow websites to
-// override their autoplay/audio permission rules.
-['pointerdown', 'touchend', 'keydown'].forEach((eventName) => {
-  document.addEventListener(eventName, () => {
-    if (!musicStarted || audio.paused) startMusic();
+// If the browser blocked the music, retry on the next real tap/key (only after opening,
+// and never if the guest deliberately muted).
+['click', 'touchend', 'keydown'].forEach((evt) => {
+  document.addEventListener(evt, () => {
+    if (started && !userMuted && audio.paused) startMusic();
   }, { passive: true });
 });
+
+// iOS pauses audio when the tab/app is backgrounded; resume when they return
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && started && !userMuted && audio.paused) startMusic();
+});
+
+audio.load();
 
 // ===============================
 // STAR & SNOWFLAKE SHOWER
