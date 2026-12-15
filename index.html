@@ -464,7 +464,7 @@
       <div class="rsvp-overlay">
         <p class="eyebrow">We would be truly grateful if you could make it to our wedding</p>
         <div class="rsvp-buttons" id="rsvpButtons">
-          <button class="join-btn" id="joinBtn" type="button">Will you be able to join us?</button>
+          <button class="join-btn" id="joinBtn" type="button">Will you be able to join us?1</button>
         </div>
         <div class="rsvp-success" id="rsvpSuccess" aria-live="polite" hidden>
           <h3>We can't wait to celebrate with you</h3>
@@ -508,6 +508,7 @@ const rsvpSuccess = document.getElementById('rsvpSuccess');
 
 let started = false;
 let musicStarted = false;
+let musicAttemptInProgress = false;
 
 // ===============================
 // iOS VIDEO FIRST-FRAME FIX
@@ -569,18 +570,41 @@ function openInvitation() {
   
   video.play().catch(() => {});
   
-  if (!musicStarted) {
-    musicStarted = true;
-    audio.volume = 0;
-    audio.play().then(() => {
+  // Start music directly inside the user's tap/click gesture.
+  // Do not mark it as started until the browser confirms playback.
+  startMusic();
+}
+
+// Browsers (especially iPhone/Safari and in-app browsers) can reject
+// the first play() request. Keep a retry path for the next user gesture.
+function startMusic() {
+  if (musicAttemptInProgress || (!audio.paused && !audio.ended)) return;
+
+  musicAttemptInProgress = true;
+  audio.loop = true;
+  audio.muted = false;
+  audio.volume = 0.48;
+
+  const playRequest = audio.play();
+
+  if (playRequest && typeof playRequest.then === 'function') {
+    playRequest.then(() => {
+      musicStarted = true;
+      musicAttemptInProgress = false;
       musicControl.classList.add('visible');
-      let volume = 0;
-      const fade = setInterval(() => {
-        volume += 0.025;
-        audio.volume = Math.min(volume, 0.48);
-        if (volume >= 0.48) clearInterval(fade);
-      }, 70);
-    }).catch(() => {});
+      document.getElementById('musicIcon').textContent = '♪';
+      musicControl.setAttribute('aria-label', 'Mute music');
+    }).catch((error) => {
+      musicStarted = false;
+      musicAttemptInProgress = false;
+      musicControl.classList.add('visible');
+      console.warn('Music playback was blocked; tap the music button to retry.', error);
+    });
+  } else {
+    // Older browsers may not return a Promise from play().
+    musicStarted = true;
+    musicAttemptInProgress = false;
+    musicControl.classList.add('visible');
   }
 }
 
@@ -603,15 +627,21 @@ video.addEventListener('ended', () => {
 
 musicControl.addEventListener('click', () => {
   if (audio.paused) {
-    audio.play();
-    audio.volume = 0.48;
-    document.getElementById('musicIcon').textContent = '♪';
-    musicControl.setAttribute('aria-label', 'Mute music');
+    startMusic();
   } else {
     audio.pause();
     document.getElementById('musicIcon').textContent = '×';
     musicControl.setAttribute('aria-label', 'Play music');
   }
+});
+
+// If the browser blocks the first attempt, retry on the next real user
+// interaction. This is needed because browsers do not allow websites to
+// override their autoplay/audio permission rules.
+['pointerdown', 'touchend', 'keydown'].forEach((eventName) => {
+  document.addEventListener(eventName, () => {
+    if (!musicStarted || audio.paused) startMusic();
+  }, { passive: true });
 });
 
 // ===============================
